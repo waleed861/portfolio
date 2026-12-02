@@ -1,197 +1,156 @@
-<!-- ── Projects ── -->
-<section class="section projects-section" id="projects">
+<!-- Selected work — stacked showcase -->
+<section class="section work" id="work">
     <div class="container">
-        <div class="section-header" data-animate>
-            <span class="section-tag">What I've built</span>
-            <h2 class="section-title">Featured <span class="text-gradient">Projects</span></h2>
+        <div class="section-head" data-animate>
+            <span class="section-index mono">03</span>
+            <span class="section-label mono" data-scramble>Selected work</span>
         </div>
-
-        <div class="projects-filter" data-animate>
-            <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="web">Web Dev</button>
-            <button class="filter-btn" data-filter="ui">UI/UX</button>
-            <button class="filter-btn" data-filter="fullstack">Full Stack</button>
+        <div class="work-intro">
+            <h2 class="section-title" data-animate>Products I've <em class="serif">shaped &amp; shipped</em></h2>
+            <p class="work-sub" data-animate>Five products — two of them designed and built end to end on MERN, one shipped in twelve days.</p>
         </div>
+    </div>
 
-        <div class="projects-grid" id="projectsGrid">
-
-            <div class="project-card" data-category="fullstack" data-animate>
-                <div class="project-image">
-                    <div class="project-mockup mockup-1">
-                        <div class="mockup-bar"></div>
-                        <div class="mockup-content">
-                            <div class="mc-row"></div>
-                            <div class="mc-row short"></div>
-                            <div class="mc-blocks">
-                                <div class="mc-block"></div>
-                                <div class="mc-block"></div>
-                                <div class="mc-block"></div>
+    <div class="stack container">
+        <!-- 1 -->
+        <article class="stack-card" style="--hue: 18; --i: 0" data-cursor="Explore">
+            <div class="stack-inner">
+                <div class="stack-info">
+                    <div class="stack-top mono"><span class="stack-num">01 / 05</span><span>Jazz Mosafir · 2025 — Now</span></div>
+                    <h3>Mosafir Dashboard <em class="serif">&amp; CRM</em></h3>
+                    <p>The operations backbone of a live travel platform — booking management, user administration, reporting and CRM — built on a shared Vue component library I set up so every new feature ships faster.</p>
+                    <dl class="stack-metrics">
+                        <div><dt class="mono">Role</dt><dd>Frontend lead</dd></div>
+                        <div><dt class="mono">Scope</dt><dd>Dashboard · CRM · App</dd></div>
+                    </dl>
+                    <div class="tag-row"><span>Vue.js</span><span>SCSS</span><span>REST APIs</span><span>Design system</span></div>
+                    <a class="work-link" href="https://mosafir.pk" target="_blank" rel="noopener noreferrer">Visit mosafir.pk <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="stack-visual v-dashboard" aria-hidden="true">
+                    <div class="mock">
+                        <div class="mock-top"><i></i><i></i><i></i><span class="mock-url mono">dashboard.mosafir.pk</span></div>
+                        <div class="mock-body">
+                            <div class="mock-side"><b class="brand"></b><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                            <div class="mock-main">
+                                <div class="mock-kpis">
+                                    <div class="kpi"><span class="mono">Bookings</span><strong data-live="1284">1,284</strong><em>+12.4%</em></div>
+                                    <div class="kpi"><span class="mono">Revenue</span><strong>PKR 8.2M</strong><em>+8.1%</em></div>
+                                    <div class="kpi"><span class="mono">Active users</span><strong data-live="342">342</strong><em>live</em></div>
+                                </div>
+                                <div class="mock-chart">
+                                    <svg viewBox="0 0 300 90" preserveAspectRatio="none">
+                                        <defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="hsl(18 100% 56%)" stop-opacity=".35"/><stop offset="1" stop-color="hsl(18 100% 56%)" stop-opacity="0"/></linearGradient></defs>
+                                        <path class="chart-area" d="M0 70 C30 66 45 46 70 50 S110 24 140 34 190 14 215 25 260 8 300 12 V90 H0Z" fill="url(#cg)"/>
+                                        <path class="chart-line" d="M0 70 C30 66 45 46 70 50 S110 24 140 34 190 14 215 25 260 8 300 12"/>
+                                    </svg>
+                                </div>
+                                <div class="mock-table">
+                                    <div><i></i><b class="ok">Confirmed</b></div>
+                                    <div><i></i><b class="pend">Pending</b></div>
+                                    <div><i></i><b class="ok">Confirmed</b></div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="project-overlay">
-                        <div class="project-links">
-                            <a href="#" class="proj-link"><i class="fas fa-external-link-alt"></i> Live</a>
-                            <a href="#" class="proj-link"><i class="fab fa-github"></i> Code</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="project-info">
-                    <div class="project-tags-row">
-                        <span class="proj-tag">Next.js</span><span class="proj-tag">Strapi</span><span
-                            class="proj-tag">SCSS</span>
-                    </div>
-                    <h3>E-Commerce Platform</h3>
-                    <p>Full-stack e-commerce solution with Strapi CMS backend, Next.js frontend, responsive cart, and
-                        product management.</p>
                 </div>
             </div>
+        </article>
 
-            <div class="project-card" data-category="web" data-animate>
-                <div class="project-image">
-                    <div class="project-mockup mockup-2">
-                        <div class="mockup-bar"></div>
-                        <div class="mockup-content">
-                            <div class="mc-hero-box"></div>
-                            <div class="mc-row short"></div>
-                            <div class="mc-row"></div>
-                        </div>
-                    </div>
-                    <div class="project-overlay">
-                        <div class="project-links">
-                            <a href="#" class="proj-link"><i class="fas fa-external-link-alt"></i> Live</a>
-                            <a href="#" class="proj-link"><i class="fab fa-github"></i> Code</a>
-                        </div>
-                    </div>
+        <!-- 2 -->
+        <article class="stack-card" style="--hue: 340; --i: 1" data-cursor="Explore">
+            <div class="stack-inner">
+                <div class="stack-info">
+                    <div class="stack-top mono"><span class="stack-num">02 / 05</span><span>Jazz Mosafir · UI/UX + MERN</span></div>
+                    <h3>Criclenz</h3>
+                    <p>A product I own end to end — every screen designed by me, and the full MERN stack behind it built by me, from data models and APIs to the React interface.</p>
+                    <dl class="stack-metrics">
+                        <div><dt class="mono">My role</dt><dd>UI/UX + MERN</dd></div>
+                        <div><dt class="mono">Ownership</dt><dd>End to end</dd></div>
+                    </dl>
+                    <div class="tag-row"><span>MongoDB</span><span>Express</span><span>React</span><span>Node.js</span><span>UI/UX</span></div>
                 </div>
-                <div class="project-info">
-                    <div class="project-tags-row">
-                        <span class="proj-tag">React.js</span><span class="proj-tag">Tailwind</span><span
-                            class="proj-tag">API</span>
-                    </div>
-                    <h3>Portfolio CMS Dashboard</h3>
-                    <p>A dynamic admin dashboard for managing portfolio content with real-time updates and analytics
-                        visualization.</p>
+                <div class="stack-visual v-app" aria-hidden="true">
+                    <div class="phone p1"><div class="phone-notch"></div><div class="phone-hero"><span class="mono">Live</span><strong>Criclenz</strong></div><div class="phone-list"><i></i><i></i><i></i></div><div class="phone-cta"></div></div>
+                    <div class="phone p2"><div class="phone-notch"></div><div class="phone-score"><b></b><span class="mono">vs</span><b></b></div><div class="phone-list"><i></i><i></i><i></i></div></div>
                 </div>
             </div>
+        </article>
 
-            <div class="project-card" data-category="ui" data-animate>
-                <div class="project-image">
-                    <div class="project-mockup mockup-3">
-                        <div class="mockup-bar"></div>
-                        <div class="mockup-content">
-                            <div class="mc-nav"></div>
-                            <div class="mc-blocks">
-                                <div class="mc-block tall"></div>
-                                <div class="mc-block tall"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-overlay">
-                        <div class="project-links">
-                            <a href="#" class="proj-link"><i class="fas fa-external-link-alt"></i> Live</a>
-                            <a href="#" class="proj-link"><i class="fab fa-github"></i> Code</a>
-                        </div>
-                    </div>
+        <!-- 3 -->
+        <article class="stack-card" style="--hue: 255; --i: 2" data-cursor="Explore">
+            <div class="stack-inner">
+                <div class="stack-info">
+                    <div class="stack-top mono"><span class="stack-num">03 / 05</span><span>Jazz Mosafir · UI/UX + MERN</span></div>
+                    <h3>Learnerpedia</h3>
+                    <p>A complete learning platform I designed and built alone — UI/UX in Figma, then the full MERN stack — taken from blank repo to launch in twelve days. The fastest delivery the team has recorded.</p>
+                    <dl class="stack-metrics">
+                        <div><dt class="mono">Delivered in</dt><dd>12 days</dd></div>
+                        <div><dt class="mono">My role</dt><dd>UI/UX + MERN</dd></div>
+                    </dl>
+                    <div class="tag-row"><span>MongoDB</span><span>Express</span><span>React</span><span>Node.js</span><span>Figma</span></div>
                 </div>
-                <div class="project-info">
-                    <div class="project-tags-row">
-                        <span class="proj-tag">Figma</span><span class="proj-tag">HTML/CSS</span><span
-                            class="proj-tag">GSAP</span>
+                <div class="stack-visual v-learn" aria-hidden="true">
+                    <div class="ring">
+                        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" class="ring-bg"/><circle cx="100" cy="100" r="86" class="ring-fg"/></svg>
+                        <div class="ring-label"><strong>12</strong><span class="mono">days to launch</span></div>
                     </div>
-                    <h3>SaaS Landing Page</h3>
-                    <p>Beautifully animated SaaS landing page with smooth scroll interactions, hero animations, and
-                        conversion-optimized layout.</p>
+                    <div class="lesson l1"><b></b><span><i></i><i></i></span></div>
+                    <div class="lesson l2"><b></b><span><i></i><i></i></span></div>
+                    <div class="lesson l3"><b></b><span><i></i><i></i></span></div>
                 </div>
             </div>
+        </article>
 
-            <div class="project-card" data-category="web" data-animate>
-                <div class="project-image">
-                    <div class="project-mockup mockup-4">
-                        <div class="mockup-bar"></div>
-                        <div class="mockup-content">
-                            <div class="mc-row"></div>
-                            <div class="mc-table">
-                                <div class="mc-tr"></div>
-                                <div class="mc-tr"></div>
-                                <div class="mc-tr"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-overlay">
-                        <div class="project-links">
-                            <a href="#" class="proj-link"><i class="fas fa-external-link-alt"></i> Live</a>
-                            <a href="#" class="proj-link"><i class="fab fa-github"></i> Code</a>
-                        </div>
-                    </div>
+        <!-- 4 -->
+        <article class="stack-card" style="--hue: 158; --i: 3" data-cursor="Explore">
+            <div class="stack-inner">
+                <div class="stack-info">
+                    <div class="stack-top mono"><span class="stack-num">04 / 05</span><span>Zeebrains · Freelance</span></div>
+                    <h3>CMS-driven <em class="serif">client sites</em></h3>
+                    <p>Full-stack websites on a Strapi headless CMS, so clients publish on their own. Custom REST APIs, an SEO-first blog architecture and a technical-SEO pass that lifted search indexing by 90%.</p>
+                    <dl class="stack-metrics">
+                        <div><dt class="mono">Indexing</dt><dd>+90%</dd></div>
+                        <div><dt class="mono">Stack</dt><dd>Next.js · Strapi</dd></div>
+                    </dl>
+                    <div class="tag-row"><span>Next.js</span><span>Strapi</span><span>Node.js</span><span>Technical SEO</span></div>
                 </div>
-                <div class="project-info">
-                    <div class="project-tags-row">
-                        <span class="proj-tag">JavaScript</span><span class="proj-tag">jQuery</span><span
-                            class="proj-tag">Bootstrap</span>
+                <div class="stack-visual v-seo" aria-hidden="true">
+                    <div class="seo-card">
+                        <div class="seo-head"><span class="mono">Pages indexed</span><strong>+90%</strong></div>
+                        <div class="seo-graph">
+                            <span style="--h:22%"></span><span style="--h:30%"></span><span style="--h:28%"></span><span style="--h:40%"></span><span style="--h:48%"></span><span style="--h:61%"></span><span style="--h:72%"></span><span style="--h:84%"></span><span style="--h:96%"></span>
+                        </div>
+                        <div class="seo-checks mono"><span>✓ sitemap.xml</span><span>✓ canonical tags</span><span>✓ robots.txt</span><span>✓ metadata</span></div>
                     </div>
-                    <h3>Task Management App</h3>
-                    <p>Interactive task manager with drag-and-drop, filtering, local storage persistence, and a clean
-                        minimalist UI.</p>
                 </div>
             </div>
+        </article>
 
-            <div class="project-card" data-category="fullstack" data-animate>
-                <div class="project-image">
-                    <div class="project-mockup mockup-5">
-                        <div class="mockup-bar"></div>
-                        <div class="mockup-content">
-                            <div class="mc-chat">
-                                <div class="mc-bubble left"></div>
-                                <div class="mc-bubble right"></div>
-                                <div class="mc-bubble left short"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-overlay">
-                        <div class="project-links">
-                            <a href="#" class="proj-link"><i class="fas fa-external-link-alt"></i> Live</a>
-                            <a href="#" class="proj-link"><i class="fab fa-github"></i> Code</a>
-                        </div>
-                    </div>
+        <!-- 5 -->
+        <article class="stack-card" style="--hue: 145; --i: 4" data-cursor="Explore">
+            <div class="stack-inner">
+                <div class="stack-info">
+                    <div class="stack-top mono"><span class="stack-num">05 / 05</span><span>AWKUM · Final-year project</span></div>
+                    <h3>Online Doctor <em class="serif">Appointments</em></h3>
+                    <p>A full appointment management system — patient booking, doctor schedules and admin tooling — designed and built as my BS Computer Science capstone.</p>
+                    <dl class="stack-metrics">
+                        <div><dt class="mono">Type</dt><dd>Capstone</dd></div>
+                        <div><dt class="mono">Year</dt><dd>2024</dd></div>
+                    </dl>
+                    <div class="tag-row"><span>Full stack</span><span>Booking flows</span><span>Admin tooling</span></div>
                 </div>
-                <div class="project-info">
-                    <div class="project-tags-row">
-                        <span class="proj-tag">Next.js</span><span class="proj-tag">Vue.js</span><span
-                            class="proj-tag">REST API</span>
+                <div class="stack-visual v-health" aria-hidden="true">
+                    <div class="cal">
+                        <div class="cal-head"><strong>December</strong><span class="mono">Dr. availability</span></div>
+                        <div class="cal-grid">
+                            <i></i><i></i><i class="on"></i><i></i><i></i><i class="dim"></i><i class="dim"></i>
+                            <i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="dim"></i><i class="dim"></i>
+                            <i></i><i></i><i></i><i class="on"></i><i></i><i class="dim"></i><i class="dim"></i>
+                        </div>
+                        <div class="slot"><span class="mono">10:30 AM</span><b>Booked ✓</b></div>
                     </div>
-                    <h3>Real-time Chat App</h3>
-                    <p>WebSocket-powered chat application with rooms, user authentication, message history and real-time
-                        notifications.</p>
                 </div>
             </div>
-
-            <div class="project-card" data-category="ui" data-animate>
-                <div class="project-image">
-                    <div class="project-mockup mockup-6">
-                        <div class="mockup-bar"></div>
-                        <div class="mockup-content">
-                            <div class="mc-card-big"></div>
-                            <div class="mc-row short" style="margin-top:8px"></div>
-                        </div>
-                    </div>
-                    <div class="project-overlay">
-                        <div class="project-links">
-                            <a href="#" class="proj-link"><i class="fas fa-external-link-alt"></i> Live</a>
-                            <a href="#" class="proj-link"><i class="fab fa-github"></i> Code</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="project-info">
-                    <div class="project-tags-row">
-                        <span class="proj-tag">Adobe XD</span><span class="proj-tag">CSS3</span><span
-                            class="proj-tag">React</span>
-                    </div>
-                    <h3>Restaurant Mobile UI</h3>
-                    <p>Modern restaurant app UI design with menu browsing, cart system, and smooth page transitions.</p>
-                </div>
-            </div>
-
-        </div>
+        </article>
     </div>
 </section>

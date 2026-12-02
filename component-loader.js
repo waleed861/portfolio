@@ -2,64 +2,66 @@
 
 /**
  * Component Loader
- * Fetches each section HTML file and injects it into the page,
- * then boots the main script.js once everything is ready.
+ * Fetches each section HTML file, injects it into the page,
+ * runs the preloader counter, then boots script.js.
  */
 const COMPONENTS = [
     { id: 'comp-cursor', file: 'cursor' },
     { id: 'comp-navbar', file: 'navbar' },
     { id: 'comp-hero', file: 'hero' },
     { id: 'comp-about', file: 'about' },
-    { id: 'comp-skills', file: 'skills' },
     { id: 'comp-experience', file: 'experience' },
-    { id: 'comp-education', file: 'education' },
     { id: 'comp-projects', file: 'projects' },
+    { id: 'comp-skills', file: 'skills' },
+    { id: 'comp-education', file: 'education' },
     { id: 'comp-contact', file: 'contact' },
 ];
-
-const cache = new Map();
 
 async function loadComponent({ id, file }) {
     const el = document.getElementById(id);
     if (!el) return;
     try {
-        let html;
-        if (cache.has(file)) {
-            html = cache.get(file);
-        } else {
-            const res = await fetch(`components/${file}.html`);
-            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-            html = await res.text();
-            cache.set(file, html);
-        }
-        const frag = document.createRange().createContextualFragment(html);
-        el.replaceWith(frag);
+        const res = await fetch(`components/${file}.html`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+        el.replaceWith(document.createRange().createContextualFragment(html));
     } catch (err) {
         console.warn(`[component-loader] Could not load ${file}.html`, err);
         el.remove();
     }
 }
 
-async function init() {
-    // Load all components in parallel
-    await Promise.all(COMPONENTS.map(loadComponent));
-
-    // Hide loader with a smoother transition
-    const loader = document.getElementById('page-loader');
-    if (loader) {
-        loader.style.opacity = '0';
-        loader.style.transition = 'opacity 0.4s ease';
-        setTimeout(() => loader.remove(), 400);
+/* Preloader counter: runs while components load, never shorter than ~1.1s */
+function runCounter(done) {
+    const countEl = document.getElementById('loaderCount');
+    const barEl = document.getElementById('loaderBar');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduce ? 200 : 1100;
+    const start = performance.now();
+    let finished = false;
+    function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const v = Math.round(eased * 100);
+        if (countEl) countEl.textContent = String(v).padStart(2, '0');
+        if (barEl) barEl.style.transform = `scaleX(${eased})`;
+        if (p < 1) requestAnimationFrame(tick);
+        else if (!finished) { finished = true; done(); }
     }
+    requestAnimationFrame(tick);
+}
 
-    // Boot main script after DOM is fully assembled
-    // Using a microtask to ensure DOM updates are processed
-    requestAnimationFrame(() => {
-        const script = document.createElement('script');
-        script.src = 'script.js';
-        script.defer = true;
-        document.body.appendChild(script);
-    });
+async function init() {
+    const counterDone = new Promise(r => runCounter(r));
+    await Promise.all([Promise.all(COMPONENTS.map(loadComponent)), counterDone]);
+
+    const loader = document.getElementById('page-loader');
+    document.documentElement.classList.add('is-loaded');
+    if (loader) setTimeout(() => loader.remove(), 1200);
+
+    const script = document.createElement('script');
+    script.src = 'script.js';
+    document.body.appendChild(script);
 }
 
 if (document.readyState === 'loading') {

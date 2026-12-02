@@ -4,72 +4,60 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d0d1a" />
+    <meta name="theme-color" content="#0c0c0d" />
     <meta name="description"
-        content="Waleed Ur Rehman is a Frontend Developer & UI Designer specializing in Next.js, React, and modern web technologies. Explore his portfolio of pixel-perfect web experiences." />
+        content="Waleed Ur Rehman — MERN stack developer & UI/UX designer in Islamabad. Designed and built Learnerpedia and Criclenz end to end with MongoDB, Express, React and Node." />
     <meta name="keywords"
-        content="Waleed Ur Rehman, Frontend Developer, UI Developer, UI Designer, Next.js Developer, React Developer, JavaScript, Web Developer Portfolio, Pakistan" />
+        content="Waleed Ur Rehman, MERN Stack Developer, Frontend Developer, UI/UX Designer, Vue.js Developer, React Developer, Next.js, Full Stack Developer, Islamabad, Pakistan" />
     <meta name="author" content="Waleed Ur Rehman" />
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://waleurrehman.me/" />
-    <meta property="og:title" content="Waleed Ur Rehman | Frontend Developer & UI Designer" />
+    <meta property="og:title" content="Waleed Ur Rehman — MERN Stack Developer & UI/UX Designer" />
     <meta property="og:description"
-        content="Frontend Developer & UI Designer specializing in Next.js and React. Crafting modern, high-performance web experiences since 2023." />
-    <meta property="og:image" content="https://waleurrehman.me/assets/og-image.png" />
+        content="MERN stack developer & UI/UX designer building fast, considered products — from Figma to production." />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://waleurrehman.me/" />
-    <meta property="twitter:title" content="Waleed Ur Rehman | Frontend Developer & UI Designer" />
-    <meta property="twitter:description"
-        content="Frontend Developer & UI Designer specializing in Next.js and React. Crafting modern, high-performance web experiences." />
-    <meta property="twitter:image" content="https://waleurrehman.me/assets/og-image.png" />
+    <title>Waleed Ur Rehman — MERN Stack Developer & UI/UX Designer</title>
 
-    <title>Waleed Ur Rehman | Frontend Developer & UI Designer</title>
-
-    <!-- Resource Hints & Preloads -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
-
-    <link rel="preload" href="styles.css" as="style" />
-    <link rel="preload" href="component-loader.js" as="script" />
-
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap"
-        rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript>
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap"
-            rel="stylesheet" />
-    </noscript>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-        media="print" onload="this.media='all'" />
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Apply saved theme before paint to avoid a flash
+        try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
+    </script>
 </head>
 
 <body>
-
-    <!-- ── Component placeholders (replaced at runtime) ── -->
-    <div id="comp-cursor"></div>
-    <div id="comp-navbar"></div>
-    <div id="comp-hero"></div>
-    <div id="comp-about"></div>
-    <div id="comp-skills"></div>
-    <div id="comp-experience"></div>
-    <div id="comp-education"></div>
-    <div id="comp-projects"></div>
-    <div id="comp-contact"></div>
-
-    <!-- Loading indicator shown until components mount -->
-    <div id="page-loader">
-        <div class="loader-ring"></div>
+    <!-- Preloader -->
+    <div id="page-loader" aria-hidden="true">
+        <div class="loader-inner">
+            <span class="loader-name">Waleed Ur Rehman</span>
+            <span class="loader-count" id="loaderCount">00</span>
+        </div>
+        <div class="loader-bar"><span id="loaderBar"></span></div>
     </div>
 
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Component placeholders (replaced at runtime) -->
+    <div id="comp-cursor"></div>
+    <div id="comp-navbar"></div>
+    <main>
+        <div id="comp-hero"></div>
+        <div id="comp-about"></div>
+        <div id="comp-experience"></div>
+        <div id="comp-projects"></div>
+        <div id="comp-skills"></div>
+        <div id="comp-education"></div>
+    </main>
+    <div id="comp-contact"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="component-loader.js"></script>
 </body>
 

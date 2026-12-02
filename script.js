@@ -1,640 +1,428 @@
 /* ============================================================
-   PORTFOLIO SCRIPT – Waleed Ur Rehman
+   PORTFOLIO SCRIPT — Waleed Ur Rehman
    ============================================================ */
+(() => {
+  'use strict';
 
-'use strict';
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const lerp = (a, b, t) => a + (b - a) * t;
 
-/* ────────────────────────────────────────────────────────────
-   CUSTOM CURSOR
-───────────────────────────────────────────────────────────── */
-const cursor = document.getElementById('cursor');
-const cursorFollower = document.getElementById('cursorFollower');
-let mouseX = 0, mouseY = 0, followerX = 0, followerY = 0;
+  /* ── Custom cursor ─────────────────────────────────────── */
+  const cursor = $('#cursor');
+  const follower = $('#cursorFollower');
+  const cursorLabel = $('#cursorLabel');
+  let mx = innerWidth / 2, my = innerHeight / 2, fx = mx, fy = my;
 
-document.addEventListener('mousemove', e => {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-  cursor.style.left = mouseX + 'px';
-  cursor.style.top = mouseY + 'px';
-});
+  if (finePointer && cursor && follower) {
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.transform = `translate(${mx}px, ${my}px)`;
+      document.documentElement.classList.add('has-cursor');
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => document.documentElement.classList.remove('has-cursor'));
 
-(function animateFollower() {
-  followerX += (mouseX - followerX) * 0.12;
-  followerY += (mouseY - followerY) * 0.12;
-  cursorFollower.style.left = followerX + 'px';
-  cursorFollower.style.top = followerY + 'px';
-  requestAnimationFrame(animateFollower);
-})();
+    (function loop() {
+      fx = lerp(fx, mx, 0.16); fy = lerp(fy, my, 0.16);
+      follower.style.transform = `translate(${fx}px, ${fy}px)`;
+      requestAnimationFrame(loop);
+    })();
 
-document.querySelectorAll('a, button, .skill-card, .project-card, .edu-card').forEach(el => {
-  el.addEventListener('mouseenter', () => {
-    cursor.style.width = '16px';
-    cursor.style.height = '16px';
-    cursorFollower.style.width = '52px';
-    cursorFollower.style.height = '52px';
-  });
-  el.addEventListener('mouseleave', () => {
-    cursor.style.width = '10px';
-    cursor.style.height = '10px';
-    cursorFollower.style.width = '36px';
-    cursorFollower.style.height = '36px';
-  });
-});
-
-/* ────────────────────────────────────────────────────────────
-   NAVBAR
-───────────────────────────────────────────────────────────── */
-const navbar = document.getElementById('navbar');
-const hamburger = document.getElementById('hamburger');
-const navLinks = document.getElementById('navLinks');
-const navLinkEls = document.querySelectorAll('.nav-link');
-
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 30);
-  updateActiveLink();
-}, { passive: true });
-
-hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('open');
-  navLinks.classList.toggle('open');
-});
-
-if (navLinks) {
-  navLinks.addEventListener('click', e => {
-    const link = e.target.closest('.nav-link');
-    if (link) {
-      hamburger.classList.remove('open');
-      navLinks.classList.remove('open');
-    }
-  });
-}
-
-function updateActiveLink() {
-  const sections = document.querySelectorAll('section[id]');
-  let current = '';
-  sections.forEach(s => {
-    const top = s.offsetTop - 120;
-    if (window.scrollY >= top) current = s.id;
-  });
-  navLinkEls.forEach(link => {
-    link.classList.toggle('active', link.getAttribute('href') === '#' + current);
-  });
-}
-
-/* ────────────────────────────────────────────────────────────
-   THEME TOGGLE
-───────────────────────────────────────────────────────────── */
-const themeToggle = document.getElementById('themeToggle');
-const themeIcon = document.getElementById('themeIcon');
-let isDark = true;
-
-const savedTheme = localStorage.getItem('portfolioTheme');
-if (savedTheme) {
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  isDark = savedTheme === 'dark';
-  themeIcon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
-}
-
-themeToggle.addEventListener('click', () => {
-  isDark = !isDark;
-  const theme = isDark ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('portfolioTheme', theme);
-  const icon = document.getElementById('themeIcon');
-  if (icon) icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
-});
-
-/* ────────────────────────────────────────────────────────────
-   TYPING ANIMATION
-───────────────────────────────────────────────────────────── */
-const phrases = [
-  'Frontend Developer',
-  'UI/UX Designer',
-  'React Developer',
-  'Next.js Enthusiast',
-  'Graphic Designer',
-];
-let phraseIndex = 0, charIndex = 0, isDeleting = false;
-const typingEl = document.getElementById('typingText');
-
-function typeEffect() {
-  const current = phrases[phraseIndex];
-  if (isDeleting) {
-    typingEl.textContent = current.slice(0, charIndex--);
-    if (charIndex < 0) {
-      isDeleting = false;
-      phraseIndex = (phraseIndex + 1) % phrases.length;
-      setTimeout(typeEffect, 400);
-      return;
-    }
-    setTimeout(typeEffect, 60);
-  } else {
-    typingEl.textContent = current.slice(0, charIndex++);
-    if (charIndex > current.length) {
-      isDeleting = true;
-      setTimeout(typeEffect, 2000);
-      return;
-    }
-    setTimeout(typeEffect, 90);
+    document.addEventListener('mouseover', e => {
+      const labelled = e.target.closest('[data-cursor]');
+      const hoverable = e.target.closest('a, button, input, textarea, .chips span');
+      follower.classList.toggle('is-label', !!labelled);
+      follower.classList.toggle('is-hover', !labelled && !!hoverable);
+      cursorLabel.textContent = labelled ? labelled.dataset.cursor : '';
+    });
   }
-}
-typeEffect();
 
-/* ────────────────────────────────────────────────────────────
-   PARTICLES
-───────────────────────────────────────────────────────────── */
-const particleContainer = document.getElementById('particles');
-const PARTICLE_COUNT = 50;
+  /* ── Navbar: scrolled state, hide on scroll down ───────── */
+  const navbar = $('#navbar');
+  const hamburger = $('#hamburger');
+  const navLinks = $('#navLinks');
+  const progress = $('#scrollProgress');
+  const backToTop = $('#backToTop');
+  let lastY = scrollY;
 
-for (let i = 0; i < PARTICLE_COUNT; i++) {
-  const p = document.createElement('div');
-  p.style.cssText = `
-    position: absolute;
-    width: ${Math.random() * 3 + 1}px;
-    height: ${Math.random() * 3 + 1}px;
-    background: rgba(108,99,255,${Math.random() * 0.5 + 0.1});
-    border-radius: 50%;
-    left: ${Math.random() * 100}%;
-    top: ${Math.random() * 100}%;
-    animation: particleFloat ${Math.random() * 15 + 10}s ease-in-out infinite ${Math.random() * -15}s;
-  `;
-  particleContainer.appendChild(p);
-}
-
-const style = document.createElement('style');
-style.textContent = `
-  @keyframes particleFloat {
-    0%,100% { transform: translate(0,0) rotate(0deg); opacity: 0.3; }
-    25% { transform: translate(${Math.random() * 80 - 40}px, ${Math.random() * -80}px) rotate(90deg); opacity: 0.8; }
-    75% { transform: translate(${Math.random() * 80 - 40}px, ${Math.random() * 80}px) rotate(270deg); opacity: 0.2; }
+  function onScroll() {
+    const y = scrollY;
+    navbar.classList.toggle('scrolled', y > 30);
+    if (!navLinks.classList.contains('open')) {
+      navbar.classList.toggle('hidden', y > lastY && y > 400);
+    }
+    lastY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (progress) progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    if (backToTop) backToTop.classList.toggle('visible', y > 800);
   }
-`;
-document.head.appendChild(style);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
-/* ────────────────────────────────────────────────────────────
-   SCROLL ANIMATIONS (Intersection Observer)
-───────────────────────────────────────────────────────────── */
-const animObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  function setMenu(open) {
+    hamburger.classList.toggle('open', open);
+    navLinks.classList.toggle('open', open);
+    navbar.classList.toggle('menu-open', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  hamburger.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+  $$('.nav-link').forEach(l => l.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-document.querySelectorAll('[data-animate]').forEach((el, i) => {
-  el.style.transitionDelay = (i % 4) * 80 + 'ms';
-  animObserver.observe(el);
-});
-
-/* ────────────────────────────────────────────────────────────
-   STAT COUNTER ANIMATION
-───────────────────────────────────────────────────────────── */
-const counterObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const el = entry.target;
-      const target = parseInt(el.dataset.count, 10);
-      let current = 0;
-      const step = Math.ceil(target / 40);
-      const timer = setInterval(() => {
-        current = Math.min(current + step, target);
-        el.textContent = current;
-        if (current >= target) clearInterval(timer);
-      }, 40);
-      counterObserver.unobserve(el);
-    }
-  });
-}, { threshold: 0.5 });
-
-document.querySelectorAll('.stat-number[data-count]').forEach(el => counterObserver.observe(el));
-
-/* ────────────────────────────────────────────────────────────
-   SKILL BAR ANIMATION
-───────────────────────────────────────────────────────────── */
-const barObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.querySelectorAll('.skill-progress').forEach(bar => {
-        bar.classList.add('animated');
-      });
-    }
-  });
-}, { threshold: 0.2 });
-
-document.querySelectorAll('.skill-panel').forEach(p => barObserver.observe(p));
-
-/* ────────────────────────────────────────────────────────────
-   SKILLS TABS
-───────────────────────────────────────────────────────────── */
-const tabs = document.querySelectorAll('.skill-tab');
-const panels = document.querySelectorAll('.skill-panel');
-
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
-    panels.forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    const target = document.getElementById('tab-' + tab.dataset.tab);
-    if (target) {
-      target.classList.add('active');
-      // Trigger bar animations when tab is shown
-      target.querySelectorAll('.skill-progress').forEach(bar => {
-        bar.classList.remove('animated');
-        setTimeout(() => bar.classList.add('animated'), 50);
-      });
-    }
-  });
-});
-
-// Animate bars in default (active) tab on load
-setTimeout(() => {
-  document.querySelectorAll('.skill-panel.active .skill-progress').forEach(bar => {
-    bar.classList.add('animated');
-  });
-}, 500);
-
-/* ────────────────────────────────────────────────────────────
-   PROJECTS FILTER
-───────────────────────────────────────────────────────────── */
-const filterBtns = document.querySelectorAll('.filter-btn');
-const projectCards = document.querySelectorAll('.project-card');
-
-filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const filter = btn.dataset.filter;
-
-    projectCards.forEach(card => {
-      const show = filter === 'all' || card.dataset.category === filter;
-      card.style.opacity = '0';
-      card.style.transform = 'scale(0.9)';
-      card.style.transition = 'all 0.3s ease';
-
-      if (show) {
-        card.classList.remove('hidden');
-        setTimeout(() => {
-          card.style.opacity = '1';
-          card.style.transform = 'scale(1)';
-        }, 50);
-      } else {
-        setTimeout(() => card.classList.add('hidden'), 300);
+  // Active section highlight
+  const sectionIds = ['about', 'experience', 'work', 'skills', 'contact'];
+  const linkFor = id => $(`.nav-link[href="#${id}"]`);
+  const sectionObs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        $$('.nav-link').forEach(l => l.classList.remove('active'));
+        linkFor(en.target.id)?.classList.add('active');
       }
     });
-  });
-});
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sectionIds.forEach(id => { const s = document.getElementById(id); if (s) sectionObs.observe(s); });
 
-/* ────────────────────────────────────────────────────────────
-   CONTACT FORM
-───────────────────────────────────────────────────────────── */
-const contactForm = document.getElementById('contactForm');
-const submitBtn = document.getElementById('submitBtn');
-const btnText = document.getElementById('btnText');
-const btnIcon = document.getElementById('btnIcon');
-const formSuccess = document.getElementById('formSuccess');
-
-if (contactForm) {
-  contactForm.addEventListener('submit', e => {
-    e.preventDefault();
-
-    // Simple validation
-    const name = contactForm.name.value.trim();
-    const email = contactForm.email.value.trim();
-    const subject = contactForm.subject.value.trim();
-    const message = contactForm.message.value.trim();
-
-    if (!name || !email || !subject || !message) {
-      shakeForm();
-      return;
-    }
-
-    // Loading state
-    submitBtn.disabled = true;
-    btnText.textContent = 'Sending…';
-    btnIcon.className = 'fas fa-spinner fa-spin';
-
-    // Send real message using FormSubmit API
-    fetch("https://formsubmit.co/ajax/waleedurrehman861@gmail.com", {
-      method: "POST",
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        subject: subject,
-        message: message
-      })
-    })
-      .then(response => response.json())
-      .then(data => {
-        submitBtn.disabled = false;
-        btnText.textContent = 'Send Message';
-        btnIcon.className = 'fas fa-paper-plane';
-        formSuccess.classList.add('show');
-        contactForm.reset();
-
-        setTimeout(() => formSuccess.classList.remove('show'), 5000);
-      })
-      .catch(error => {
-        console.error('Error sending message:', error);
-        submitBtn.disabled = false;
-        btnText.textContent = 'Send Message';
-        btnIcon.className = 'fas fa-paper-plane';
-        alert('There was an error sending your message. Please try again later.');
-      });
-  });
-}
-
-function shakeForm() {
-  contactForm.style.animation = 'shake 0.4s ease';
-  setTimeout(() => contactForm.style.animation = '', 400);
-  const shakeStyle = document.createElement('style');
-  shakeStyle.textContent = '@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }';
-  document.head.appendChild(shakeStyle);
-}
-
-/* ────────────────────────────────────────────────────────────
-   BACK TO TOP
-───────────────────────────────────────────────────────────── */
-const backToTop = document.getElementById('backToTop');
-
-window.addEventListener('scroll', () => {
-  backToTop.classList.toggle('visible', window.scrollY > 400);
-}, { passive: true });
-
-backToTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-/* ────────────────────────────────────────────────────────────
-   SMOOTH SCROLL for anchor links
-───────────────────────────────────────────────────────────── */
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', e => {
-    const target = document.querySelector(anchor.getAttribute('href'));
-    if (target) {
-      e.preventDefault();
-      const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10) || 72;
-      const y = target.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  });
-});
-
-/* ────────────────────────────────────────────────────────────
-   TIMELINE ITEM STAGGER
-───────────────────────────────────────────────────────────── */
-document.querySelectorAll('.timeline-item').forEach((item, i) => {
-  item.setAttribute('data-animate', '');
-  item.style.transitionDelay = i * 150 + 'ms';
-  animObserver.observe(item);
-});
-
-/* ────────────────────────────────────────────────────────────
-   SKILL CARD STAGGER ON TAB SWITCH
-───────────────────────────────────────────────────────────── */
-function staggerCards(panel) {
-  panel.querySelectorAll('.skill-card').forEach((card, i) => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(20px)';
-    setTimeout(() => {
-      card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-      card.style.opacity = '1';
-      card.style.transform = 'translateY(0)';
-    }, i * 80);
-  });
-}
-
-document.querySelectorAll('.skill-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    const panel = document.getElementById('tab-' + tab.dataset.tab);
-    if (panel) setTimeout(() => staggerCards(panel), 50);
-  });
-});
-// stagger on load
-setTimeout(() => {
-  const activePanel = document.querySelector('.skill-panel.active');
-  if (activePanel) staggerCards(activePanel);
-}, 300);
-
-/* ────────────────────────────────────────────────────────────
-    RESUME DOWNLOAD (PDF Generation)
-───────────────────────────────────────────────────────────── */
-function generateResume() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF('p', 'mm', 'a4');
-
-  // Design Tokens (Modern & Classy)
-  const primaryColor = [108, 99, 255]; // #6c63ff
-  const darkColor = [20, 20, 40];      // Professional Dark
-  const grayColor = [100, 100, 110];   // Subdued text
-  const lightGray = [240, 240, 250];   // Divider/Bg
-
-  // Decide layout based on current viewport width
-  const isMobileLayout = window.innerWidth <= 768;
-
-  const margin = isMobileLayout ? 15 : 20;
-  const pageWidth = 210;
-  const contentWidth = pageWidth - (margin * 2);
-  let currY = 20;
-
-  // --- Header ---
-  const headerHeight = isMobileLayout ? 48 : 55;
-  doc.setFillColor(...darkColor);
-  doc.rect(0, 0, pageWidth, headerHeight, 'F');
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(isMobileLayout ? 24 : 28);
-  doc.text('WALEED UR REHMAN', margin, 24);
-
-  doc.setTextColor(...primaryColor);
-  doc.setFontSize(isMobileLayout ? 11 : 12);
-  doc.setFont('Helvetica', 'normal');
-  doc.text('FRONTEND DEVELOPER & UI DESIGNER', margin, isMobileLayout ? 31 : 33);
-
-  // Contact Info Line
-  doc.setTextColor(220, 220, 230);
-  doc.setFontSize(isMobileLayout ? 8 : 8.5);
-  const contactText = 'waleedurrehman861@gmail.com   |   +92 335 310 1111   |   waleurrehman.me';
-  doc.text(contactText, margin, isMobileLayout ? 38 : 42);
-  if (!isMobileLayout) {
-    doc.text('Peshawar, Pakistan', margin, 47);
+  /* ── Local time (Islamabad) ─────────────────────────────── */
+  const timeEl = $('#localTime');
+  function tickTime() {
+    if (!timeEl) return;
+    timeEl.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' }).format(new Date());
   }
+  tickTime(); setInterval(tickTime, 30000);
 
-  currY = headerHeight + 15;
-
-  // --- Sections Helper ---
-  const addSectionTitle = (title) => {
-    currY += 4;
-    doc.setTextColor(...darkColor);
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.text(title.toUpperCase(), margin, currY);
-    currY += 1.5;
-    doc.setDrawColor(...primaryColor);
-    doc.setLineWidth(0.6);
-    doc.line(margin, currY, margin + 12, currY);
-    currY += 8;
-  };
-
-  // --- Profile Summary ---
-  addSectionTitle('About Me');
-  doc.setTextColor(...darkColor);
-  doc.setFont('Helvetica', 'normal');
-  doc.setFontSize(9.5);
-  const summary = "Proactive Frontend Developer specializing in Next.js and React. With a background in graphic design (Certified 2021), I build high-performance, responsive, and visually stunning digital products that excel on both technical and aesthetic fronts.";
-  const summaryLines = doc.splitTextToSize(summary, contentWidth);
-  doc.text(summaryLines, margin, currY);
-  currY += (summaryLines.length * 5) + 8;
-
-  // --- Experience ---
-  addSectionTitle('Experience');
-
-  const experiences = [
-    {
-      role: 'Frontend Developer',
-      company: 'Designex Studio',
-      period: '2024 - Present',
-      points: [
-        'Architecting web apps with Next.js 14, React & Strapi CMS.',
-        'Converting Figma prototypes into pixel-perfect interactive UIs.',
-        'Optimizing performance, resulting in 30% speed increase.'
-      ]
-    },
-    {
-      role: 'UI/UX Designer & Developer',
-      company: 'Freelance',
-      period: '2023',
-      points: [
-        'Delivered 10+ high-end designs and implementations for global clients.',
-        'Developed custom design systems & component libraries in Figma.',
-        'Integrated REST APIs and handled dynamic state management.'
-      ]
-    }
-  ];
-
-  experiences.forEach(exp => {
-    doc.setTextColor(...darkColor);
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(10.5);
-    doc.text(exp.role, margin, currY);
-
-    doc.setFont('Helvetica', 'normal');
-    const periodWidth = doc.getTextWidth(exp.period);
-    doc.setTextColor(...grayColor);
-    doc.text(exp.period, pageWidth - margin - periodWidth, currY);
-
-    currY += 4;
-    doc.setTextColor(...primaryColor);
-    doc.setFont('Helvetica', 'bold');
-    doc.text(exp.company, margin, currY);
-
-    currY += 5;
-    doc.setTextColor(...darkColor);
-    doc.setFont('Helvetica', 'normal');
-    doc.setFontSize(9);
-    exp.points.forEach(p => {
-      doc.text('•', margin + 2, currY);
-      const wrappedPoint = doc.splitTextToSize(p, contentWidth - 8);
-      doc.text(wrappedPoint, margin + 5, currY);
-      currY += (wrappedPoint.length * 4.5);
+  /* ── Theme toggle with circular reveal ──────────────────── */
+  const themeToggle = $('#themeToggle');
+  themeToggle?.addEventListener('click', e => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (_) { }
+      const meta = $('meta[name="theme-color"]');
+      if (meta) meta.content = next === 'dark' ? '#0c0c0d' : '#f4f2ed';
+    };
+    if (!document.startViewTransition || reduceMotion) return apply();
+    const x = e.clientX || innerWidth - 60, y = e.clientY || 40;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
     });
-    currY += 4;
   });
 
-  // --- Portfolio Projects ---
-  addSectionTitle('Key Projects');
-
-  const featuredProjects = [
-    {
-      name: 'E-Commerce Ecosystem',
-      tech: 'Next.js, Strapi, REST API',
-      desc: 'Full-scale storefront with real-time cart and inventory dashboard.'
-    },
-    {
-      name: 'Real-time Chat Engine',
-      tech: 'React, Socket.io, Node.js',
-      desc: 'Instant messaging with virtual rooms and WebSockets persistence.'
-    }
-  ];
-
-  featuredProjects.forEach(proj => {
-    doc.setTextColor(...darkColor);
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.text(proj.name, margin, currY);
-
-    currY += 4;
-    doc.setTextColor(...primaryColor);
-    doc.setFont('Helvetica', 'italic');
-    doc.setFontSize(8.5);
-    doc.text('Stack: ' + proj.tech, margin, currY);
-
-    currY += 4;
-    doc.setTextColor(...darkColor);
-    doc.setFont('Helvetica', 'normal');
-    doc.setFontSize(9);
-    const projDesc = doc.splitTextToSize(proj.desc, contentWidth);
-    doc.text(projDesc, margin, currY);
-    currY += (projDesc.length * 4.5) + 5;
-  });
-
-  // --- Skills ---
-  addSectionTitle('Technical Expertise');
-  doc.setFontSize(9);
-
-  const skillsData = [
-    { cat: 'Development:', val: 'Next.js 14, React, JS (ES6+), Vue.js' },
-    { cat: 'Design/Tools:', val: 'Figma, Tailwind CMS, Strapi, Git, REST APIs' }
-  ];
-
-  skillsData.forEach(s => {
-    doc.setFont('Helvetica', 'bold');
-    doc.text(s.cat, margin, currY);
-    doc.setFont('Helvetica', 'normal');
-    doc.text(s.val, margin + 28, currY);
-    currY += 5;
-  });
-
-  // --- Footer CTA ---
-  currY += 10;
-  doc.setFillColor(...lightGray);
-  doc.rect(margin, currY, contentWidth, 18, 'F');
-
-  currY += 7;
-  doc.setTextColor(...primaryColor);
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text('LET\'S WORK TOGETHER!', margin + 5, currY);
-
-  currY += 5;
-  doc.setTextColor(...darkColor);
-  doc.setFont('Helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.text('Available for new opportunities. Visit waleurrehman.me for more info.', margin + 5, currY);
-
-  // --- Save ---
-  const fileName = isMobileLayout ? 'Waleed_Resume_Mobile.pdf' : 'Waleed_Resume_Desktop.pdf';
-  doc.save(fileName);
-}
-
-// Attach listener (with check since it's dynamic)
-document.addEventListener('click', e => {
-  if (e.target.closest('#downloadResume')) {
-    generateResume();
+  /* ── Rotating role text ─────────────────────────────────── */
+  const rotator = $('#typingText');
+  const roles = ['Web & App Development Executive', 'MERN Stack Developer', 'UI/UX Designer', 'Frontend Engineer'];
+  if (rotator && !reduceMotion) {
+    let i = 0;
+    setInterval(() => {
+      rotator.classList.add('out');
+      setTimeout(() => {
+        i = (i + 1) % roles.length;
+        rotator.textContent = roles[i];
+        rotator.classList.remove('out');
+      }, 400);
+    }, 2800);
   }
-});
 
-/* ────────────────────────────────────────────────────────────
-   PAGE LOADED
-───────────────────────────────────────────────────────────── */
-window.addEventListener('load', () => {
-  document.body.style.opacity = '0';
-  document.body.style.transition = 'opacity 0.5s ease';
-  setTimeout(() => { document.body.style.opacity = '1'; }, 50);
-  updateActiveLink();
-});
+  /* ── Scroll reveal ──────────────────────────────────────── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('visible');
+        revealObs.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+  $$('[data-animate]').forEach(el => {
+    // Stagger siblings that share a parent
+    const sibs = $$(':scope > [data-animate]', el.parentElement);
+    el.style.transitionDelay = `${Math.min(sibs.indexOf(el), 5) * 90}ms`;
+    revealObs.observe(el);
+  });
+
+  /* ── Counters ───────────────────────────────────────────── */
+  const countObs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target, target = +el.dataset.count;
+      countObs.unobserve(el);
+      if (reduceMotion) { el.textContent = target; return; }
+      const start = performance.now(), dur = 1800;
+      (function step(now) {
+        const p = Math.min((now - start) / dur, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 4)));
+        if (p < 1) requestAnimationFrame(step);
+      })(start);
+    });
+  }, { threshold: 0.6 });
+  $$('[data-count]').forEach(el => countObs.observe(el));
+
+  /* ── About: scroll-linked word highlight ────────────────── */
+  const statement = $('#aboutStatement');
+  let words = [];
+  if (statement) {
+    statement.innerHTML = statement.textContent.trim().split(/\s+/)
+      .map(w => `<span class="w">${w}</span>`).join(' ');
+    statement.classList.add('split');
+    words = $$('.w', statement);
+    if (reduceMotion) words.forEach(w => w.classList.add('on'));
+  }
+  function updateWords() {
+    if (!words.length || reduceMotion) return;
+    const r = statement.getBoundingClientRect();
+    const start = innerHeight * 0.85, end = innerHeight * 0.35;
+    const p = Math.min(Math.max((start - r.top) / (start - end + r.height * 0.6), 0), 1);
+    const lit = Math.floor(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('on', i < lit));
+  }
+
+  /* ── Marquee: velocity-reactive ─────────────────────────── */
+  const track = $('.marquee-track');
+  let mPos = 0, velocity = 0, prevScroll = scrollY;
+  function marqueeLoop() {
+    if (track) {
+      const dy = scrollY - prevScroll; prevScroll = scrollY;
+      velocity = lerp(velocity, Math.abs(dy) * 0.6, 0.1);
+      mPos -= 0.6 + velocity;
+      const half = track.scrollWidth / 2;
+      if (-mPos >= half) mPos += half;
+      track.style.transform = `translate3d(${mPos}px,0,0) skewX(${-Math.min(velocity, 12) * 0.6}deg)`;
+    }
+    requestAnimationFrame(marqueeLoop);
+  }
+  if (!reduceMotion) marqueeLoop();
+
+  /* ── Hero aura parallax ─────────────────────────────────── */
+  const auras = $$('.aura');
+  if (finePointer && !reduceMotion) {
+    $('.hero')?.addEventListener('mousemove', e => {
+      const x = (e.clientX / innerWidth - 0.5), y = (e.clientY / innerHeight - 0.5);
+      auras.forEach((a, i) => { a.style.translate = `${x * (i ? -60 : 80)}px ${y * (i ? -40 : 60)}px`; });
+    });
+  }
+
+  /* ── Experience accordion ───────────────────────────────── */
+  $$('.xp-item').forEach(item => {
+    $('.xp-head', item).addEventListener('click', () => {
+      const open = !item.classList.contains('is-open');
+      $$('.xp-item').forEach(o => { o.classList.remove('is-open'); $('.xp-head', o).setAttribute('aria-expanded', 'false'); });
+      if (open) { item.classList.add('is-open'); $('.xp-head', item).setAttribute('aria-expanded', 'true'); }
+    });
+  });
+
+  /* ── Magnetic buttons ───────────────────────────────────── */
+  if (finePointer && !reduceMotion) {
+    $$('.magnetic').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+        el.style.transform = `translate(${x * 0.25}px, ${y * 0.35}px)`;
+      });
+      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+    });
+
+    /* Work cards: subtle 3D tilt */
+    $$('.work-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(1200px) rotateX(${-y * 4}deg) rotateY(${x * 5}deg) translateY(-6px)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+
+    /* Bento spotlight */
+    $$('.spot').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  /* ── Copy email ─────────────────────────────────────────── */
+  const copyBtn = $('#copyEmail'), copyStatus = $('#copyStatus');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+      copyStatus.textContent = 'Copied to clipboard ✓';
+      copyStatus.classList.add('ok');
+    } catch (_) {
+      location.href = `mailto:${email}`;
+    }
+    setTimeout(() => { copyStatus.textContent = 'Click to copy'; copyStatus.classList.remove('ok'); }, 2400);
+  });
+
+  /* ── Contact form (FormSubmit) ──────────────────────────── */
+  const form = $('#contactForm');
+  if (form) {
+    const btnText = $('#btnText'), submitBtn = $('#submitBtn');
+    const ok = $('#formSuccess'), err = $('#formError');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      ok.classList.remove('show'); err.classList.remove('show');
+      const data = Object.fromEntries(new FormData(form));
+      const valid = data.name.trim() && /\S+@\S+\.\S+/.test(data.email) && data.subject.trim() && data.message.trim();
+      if (!valid) {
+        form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+        return;
+      }
+      submitBtn.disabled = true; btnText.textContent = 'Sending…';
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/waleedurrehman861@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error(res.status);
+        ok.classList.add('show'); form.reset();
+      } catch (error) {
+        console.error('Error sending message:', error);
+        err.classList.add('show');
+      } finally {
+        submitBtn.disabled = false; btnText.textContent = 'Send message';
+      }
+    });
+  }
+
+  /* ── Back to top & year ─────────────────────────────────── */
+  backToTop?.addEventListener('click', () => lenis ? lenis.scrollTo(0) : scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+  const year = $('#year'); if (year) year.textContent = new Date().getFullYear();
+
+
+  /* ── Smooth scroll (Lenis) ──────────────────────────────── */
+  let lenis = null;
+  if (window.Lenis && !reduceMotion) {
+    lenis = new window.Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute('href');
+      const target = id === '#' || id === '#home' ? 0 : document.querySelector(id);
+      if (target === null) return;
+      e.preventDefault();
+      lenis.scrollTo(target, { offset: target === 0 ? 0 : -20 });
+    });
+  }
+
+  /* ── Hero interactive dot field ─────────────────────────── */
+  const field = $('#heroField');
+  if (field && !reduceMotion) {
+    const ctx = field.getContext('2d');
+    const hero = $('.hero');
+    let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 2), dots = [];
+    let px = -9999, py = -9999, tx = -9999, ty = -9999, visible = true;
+    const GAP = 30;
+    function resize() {
+      W = hero.clientWidth; H = hero.clientHeight;
+      field.width = W * dpr; field.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (let y = GAP / 2; y < H; y += GAP) for (let x = GAP / 2; x < W; x += GAP) dots.push({ x, y });
+    }
+    resize();
+    new ResizeObserver(resize).observe(hero);
+    hero.addEventListener('mousemove', e => { const r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; });
+    hero.addEventListener('mouseleave', () => { tx = ty = -9999; });
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(hero);
+    const styles = getComputedStyle(document.documentElement);
+    function draw(t) {
+      requestAnimationFrame(draw);
+      if (!visible) return;
+      px = tx < -999 ? tx : lerp(px < -999 ? tx : px, tx, 0.12);
+      py = ty < -999 ? ty : lerp(py < -999 ? ty : py, ty, 0.12);
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const base = dark ? '255,255,255' : '17,17,17';
+      const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff5a1f';
+      ctx.clearRect(0, 0, W, H);
+      const R = 170, time = t * 0.0006;
+      for (const d of dots) {
+        const wave = Math.sin(d.x * 0.012 + time * 2) * Math.cos(d.y * 0.014 + time) ;
+        let x = d.x, y = d.y, s = 1 + wave * 0.35, a = 0.10 + wave * 0.05;
+        const dx = d.x - px, dy = d.y - py, dist = Math.hypot(dx, dy);
+        if (dist < R) {
+          const f = 1 - dist / R, push = f * f * 18;
+          x += (dx / (dist || 1)) * push; y += (dy / (dist || 1)) * push;
+          s += f * 1.6; a += f * 0.7;
+          ctx.fillStyle = acc; ctx.globalAlpha = Math.min(a, 0.9);
+        } else { ctx.fillStyle = `rgb(${base})`; ctx.globalAlpha = Math.max(a, 0.04); }
+        ctx.beginPath(); ctx.arc(x, y, s, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  /* ── Hover letters ──────────────────────────────────────── */
+  $$('.hover-letters').forEach(el => {
+    el.innerHTML = [...el.textContent].map(c => `<span class="ch">${c}</span>`).join('');
+    $$('.ch', el).forEach((ch, i, all) => ch.addEventListener('mouseenter', () => {
+      [-1, 0, 1].forEach(o => { const n = all[i + o]; if (!n) return; n.classList.add('up'); setTimeout(() => n.classList.remove('up'), 420 + Math.abs(o) * 80); });
+    }));
+  });
+
+  /* ── Text scramble on section labels ────────────────────── */
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*/<>+=';
+  function scramble(el) {
+    const final = el.dataset.final || (el.dataset.final = el.textContent);
+    let frame = 0; const total = 22;
+    (function step() {
+      el.textContent = [...final].map((c, i) => c === ' ' ? ' ' : (frame / total > i / final.length ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+      if (frame++ < total) requestAnimationFrame(step); else el.textContent = final;
+    })();
+  }
+  const scrObs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { scramble(en.target); scrObs.unobserve(en.target); }
+  }), { threshold: 1 });
+  if (!reduceMotion) $$('[data-scramble]').forEach(el => {
+    scrObs.observe(el);
+    el.closest('.section-head')?.addEventListener('mouseenter', () => scramble(el));
+  });
+
+  /* ── Stacked project cards ──────────────────────────────── */
+  const cards = $$('.stack-card');
+  cards.forEach(c => { const d = document.createElement('div'); d.className = 'stack-dim'; $('.stack-inner', c).appendChild(d); });
+  const inViewObs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in-view'); inViewObs.unobserve(en.target); }
+  }), { threshold: 0.35 });
+  cards.forEach(c => inViewObs.observe(c));
+  const stackable = () => innerWidth > 900 && !reduceMotion;
+  function updateStack() {
+    if (!stackable()) return;
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      const inner = $('.stack-inner', card), dim = $('.stack-dim', card);
+      if (!next) return;
+      const cr = card.getBoundingClientRect(), nr = next.getBoundingClientRect();
+      const p = Math.min(Math.max(1 - (nr.top - cr.top) / cr.height, 0), 1);
+      inner.style.transform = `scale(${1 - p * 0.06}) translateY(${-p * 10}px)`;
+      inner.style.filter = p > 0.02 ? `blur(${p * 2}px)` : '';
+      dim.style.opacity = (p * 0.45).toFixed(3);
+    });
+  }
+
+  /* ── Live-ticking KPIs in the dashboard mock ───────────── */
+  if (!reduceMotion) setInterval(() => {
+    $$('[data-live]').forEach(el => {
+      const v = +el.dataset.live + Math.round(Math.random() * 3);
+      el.dataset.live = v; el.textContent = v.toLocaleString('en-US');
+    });
+  }, 2200);
+
+  /* ── Shared scroll-linked updates ───────────────────────── */
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { updateWords(); updateStack(); ticking = false; });
+  }, { passive: true });
+  updateWords(); updateStack();
+})();
