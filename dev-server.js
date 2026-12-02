@@ -27,14 +27,14 @@ const server = http.createServer((req, res) => {
 
     const filePath = path.join(ROOT, path.normalize(decodeURIComponent(urlPath)));
     if (!filePath.startsWith(ROOT)) {
-        res.writeHead(403, { 'Content-Type': 'text/plain' });
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('403 – Forbidden');
         return;
     }
 
     fs.readFile(filePath, (err, data) => {
         if (err) {
-            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
             res.end('404 – Not Found');
             return;
         }
